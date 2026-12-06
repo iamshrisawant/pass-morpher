@@ -62,4 +62,10 @@ check(registry.policy.children[registry.policy.children.length - 1].textContent 
 
 check(JSON.parse(stored["pass-morpher.v1"]).presets.length === 2, "state persisted under the storage key");
 
+registry["restore-defaults"].click();
+check(state.presets.length === 5, "restore defaults adds builtin presets");
+check(state.policies.length === 2, "restore defaults adds builtin policies");
+check(registry.preset.value === "preset-visual", "restore defaults selects the default preset");
+check(JSON.parse(stored["pass-morpher.v1"]).presets.length === 5, "restored defaults persisted");
+
 print(failures ? ("FAILURES: " + failures) : "ALL UI TESTS PASSED");

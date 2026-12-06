@@ -47,6 +47,11 @@ assert(messy.groups.length === 1 && messy.groups[0].join("") === "s5$", "invalid
 var policy = sanitizePolicy({ name: "bad", rules: [{ type: "evil" }, { type: "minLength", value: "12" }, { type: "mustContain", value: "digit" }] });
 assert(policy.rules.length === 2 && policy.rules[0].value === 12, "unknown policy rules dropped and values coerced");
 
+var unnamed = sanitizePreset({ name: "  ", groups: [["a", "@"]] });
+assert(unnamed && unnamed.name === "Untitled", "unnamed preset kept as Untitled");
+var unnamedPolicy = sanitizePolicy({ name: "", rules: [{ type: "minLength", value: 8 }] });
+assert(unnamedPolicy && unnamedPolicy.name === "Untitled", "unnamed policy kept as Untitled");
+
 var noDollar = generate("sphinx stone", visual, { id: "p", name: "nodollar", rules: [{ type: "bannedChars", value: "$" }] });
 assert(noDollar.results.length > 0 && noDollar.results.every(function (res) { return res.password.indexOf("$") === -1; }), "banned $ is avoided");
 

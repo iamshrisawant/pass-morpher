@@ -91,6 +91,7 @@ const LADDER = [
 
 let state = loadState();
 let saveTimer = null;
+let savePending = false;
 let installPrompt = null;
 let hintLocked = false;
 const els = {};
@@ -123,6 +124,7 @@ function init() {
   els.policyAddRule = document.getElementById("policy-add-rule");
   els.export = document.getElementById("export");
   els.import = document.getElementById("import");
+  els.restoreDefaults = document.getElementById("restore-defaults");
   els.importFile = document.getElementById("import-file");
   els.dataNote = document.getElementById("data-note");
   els.offlineHint = document.getElementById("offline-hint");
@@ -136,6 +138,18 @@ function init() {
   update();
   setupInstall();
   registerServiceWorker();
+  bindSaveFlush();
+}
+
+function bindSaveFlush() {
+  if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+  window.addEventListener("pagehide", flushSave);
+  window.addEventListener("beforeunload", flushSave);
+  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushSave();
+    });
+  }
 }
 
 function setupInstall() {
@@ -354,7 +368,30 @@ function bindEvents() {
 
   els.export.addEventListener("click", exportSettings);
   els.import.addEventListener("click", () => els.importFile.click());
+  els.restoreDefaults.addEventListener("click", restoreDefaults);
   els.importFile.addEventListener("change", importSettings);
+}
+
+function restoreDefaults() {
+  for (const builtin of BUILTIN_PRESETS) {
+    const copy = clone(builtin);
+    const index = state.presets.findIndex(preset => preset.id === copy.id);
+    if (index === -1) state.presets.push(copy);
+    else state.presets[index] = copy;
+  }
+  for (const builtin of BUILTIN_POLICIES) {
+    const copy = clone(builtin);
+    const index = state.policies.findIndex(policy => policy.id === copy.id);
+    if (index === -1) state.policies.push(copy);
+    else state.policies[index] = copy;
+  }
+  state.presetId = BUILTIN_PRESETS[0].id;
+  state.policyId = BUILTIN_POLICIES[0].id;
+  saveState();
+  renderSelects();
+  renderEditors();
+  update();
+  flashNote("Defaults restored");
 }
 
 function showTab(name) {
@@ -1114,14 +1151,19 @@ function flashNote(message) {
 }
 
 function saveState() {
+  savePending = true;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (err) {
-      return;
-    }
-  }, 250);
+  saveTimer = setTimeout(flushSave, 250);
+}
+
+function flushSave() {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  if (!savePending) return;
+  savePending = false;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {}
 }
 
 function loadState() {
@@ -1156,7 +1198,6 @@ function loadState() {
 function sanitizePreset(preset) {
   if (!preset || typeof preset !== "object") return null;
   const name = typeof preset.name === "string" ? preset.name.trim().slice(0, 60) : "";
-  if (!name) return null;
 
   const groups = [];
   if (Array.isArray(preset.groups)) {
@@ -1175,7 +1216,7 @@ function sanitizePreset(preset) {
     return null;
   }
 
-  return { id: typeof preset.id === "string" && preset.id ? preset.id : newId("preset"), name, groups };
+  return { id: typeof preset.id === "string" && preset.id ? preset.id : newId("preset"), name: name || "Untitled", groups };
 }
 
 function sanitizeGroup(group) {
@@ -1193,7 +1234,7 @@ function sanitizeGroup(group) {
 function sanitizePolicy(policy) {
   if (!policy || typeof policy !== "object") return null;
   const name = typeof policy.name === "string" ? policy.name.trim().slice(0, 60) : "";
-  if (!name || !Array.isArray(policy.rules)) return null;
+  if (!Array.isArray(policy.rules)) return null;
 
   const rules = [];
   for (const rule of policy.rules) {
@@ -1208,7 +1249,7 @@ function sanitizePolicy(policy) {
     }
   }
 
-  return { id: typeof policy.id === "string" && policy.id ? policy.id : newId("policy"), name, rules };
+  return { id: typeof policy.id === "string" && policy.id ? policy.id : newId("policy"), name: name || "Untitled", rules };
 }
 
 function toInt(value) {
