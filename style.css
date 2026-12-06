@@ -388,6 +388,33 @@ textarea {
   margin: 0;
 }
 
+.app-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.app-footer a:hover {
+  color: var(--ink);
+}
+
+.app-footer .offline-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.remove-hint {
+  margin-top: 8px;
+}
+
+.app-footer .credit {
+  margin-top: 8px;
+}
+
 @media (min-width: 640px) {
   .app {
     padding: 40px 24px 64px;

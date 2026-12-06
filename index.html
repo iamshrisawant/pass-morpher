@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Offline tool that morphs a memorable phrase into strong password candidates.">
+  <meta name="author" content="Shriswarup Sawant">
   <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -93,6 +94,12 @@
 
     <footer class="app-footer">
       <p>Everything runs in this browser. Nothing is sent anywhere. Presets and policies are saved locally; phrases and passwords never are.</p>
+      <p class="offline-row">
+        <span id="offline-hint">Works offline after the first visit - it can be saved or added to your home screen.</span>
+        <button type="button" id="install" class="btn small" hidden>Install</button>
+      </p>
+      <div id="remove-hint" class="remove-hint" hidden></div>
+      <p class="credit">Made by <a href="https://github.com/iamshrisawant">Shriswarup Sawant</a> · <a href="https://github.com/iamshrisawant/pass-morpher">Source on GitHub</a></p>
     </footer>
   </main>
   <script src="app.js"></script>

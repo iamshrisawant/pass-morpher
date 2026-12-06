@@ -91,6 +91,8 @@ const LADDER = [
 
 let state = loadState();
 let saveTimer = null;
+let installPrompt = null;
+let hintLocked = false;
 const els = {};
 
 init();
@@ -123,12 +125,88 @@ function init() {
   els.import = document.getElementById("import");
   els.importFile = document.getElementById("import-file");
   els.dataNote = document.getElementById("data-note");
+  els.offlineHint = document.getElementById("offline-hint");
+  els.install = document.getElementById("install");
+  els.removeHint = document.getElementById("remove-hint");
 
   bindEvents();
   renderSelects();
   renderEditors();
   update();
+  setupInstall();
   registerServiceWorker();
+}
+
+function setupInstall() {
+  if (typeof window === "undefined") return;
+  if (typeof navigator === "undefined") return;
+  if (typeof location === "undefined") return;
+  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+
+  const standalone =
+    (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
+    navigator.standalone === true;
+
+  if (standalone) {
+    hintLocked = true;
+    els.offlineHint.textContent = "Available offline.";
+    els.install.hidden = true;
+    renderRemoveHint();
+    return;
+  }
+
+  if (isIos()) {
+    hintLocked = true;
+    els.offlineHint.textContent =
+      "Works offline after the first visit. On iPhone/iPad: Share -> Add to Home Screen.";
+  }
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    hintLocked = true;
+    els.offlineHint.textContent =
+      "Adds it to your device like an app - works offline, no account or background sync. You can remove it anytime.";
+    els.install.hidden = false;
+  });
+
+  els.install.addEventListener("click", () => {
+    if (!installPrompt) return;
+    els.install.hidden = true;
+    installPrompt.prompt();
+    installPrompt = null;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    hintLocked = true;
+    els.install.hidden = true;
+    els.offlineHint.textContent = "Installed - it now works offline.";
+    renderRemoveHint();
+  });
+}
+
+function isIos() {
+  const ua = navigator.userAgent || "";
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+}
+
+function renderRemoveHint() {
+  const ua = navigator.userAgent || "";
+  let steps;
+  if (/Android/.test(ua)) {
+    steps =
+      "To remove: long-press the pass-morpher icon, open App info, then Uninstall. You can also remove it from your home screen.";
+  } else if (isIos()) {
+    steps =
+      "To remove: long-press the pass-morpher icon on your home screen, then choose Remove App (or Remove Bookmark).";
+  } else {
+    steps =
+      "To remove: open the app menu (the three-dot or window menu) and choose Uninstall pass-morpher. On desktop you can also uninstall it from your browser's apps page.";
+  }
+  els.removeHint.textContent = steps;
+  els.removeHint.hidden = false;
 }
 
 function registerServiceWorker() {
@@ -136,7 +214,13 @@ function registerServiceWorker() {
   if (typeof location === "undefined") return;
   if (location.protocol !== "http:" && location.protocol !== "https:") return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => {
+        if (!hintLocked) els.offlineHint.textContent = "Available offline.";
+      })
+      .catch(() => {});
   });
 }
 
