@@ -7,7 +7,7 @@ No backend, no accounts, no analytics, no network requests. Everything runs in y
 ## Use it
 
 - Open `index.html` directly in any modern browser.
-- Or install the hosted PWA - deploy it once with the included GitHub Pages workflow and put the URL here.
+- Or install the hosted PWA at https://iamshrisawant.github.io/pass-morpher/.
 - Or download `pass-morpher.html` from a release for a single-file offline copy.
 
 On a phone, open the hosted app and use "Add to Home Screen". It works offline after the first visit.
