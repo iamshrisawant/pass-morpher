@@ -42,7 +42,7 @@ Requirements: bash, `gjs` for tests, `awk` for the build, and Python 3 with Pill
 - Regenerate icons: `python3 scripts/make-icons.py`
 - Deploy: push to `main`; `.github/workflows/deploy.yml` publishes `dist/site` to GitHub Pages (enable Pages with "GitHub Actions" as the source in the repo settings).
 
-When releasing, bump `CACHE_NAME` in `sw.js` so installed clients pick up the new app shell.
+The service worker uses network-first caching with an offline fallback, so installed clients pick up new releases automatically on their next visit - no manual cache version bumps needed.
 
 The runtime has no dependencies: `index.html`, `style.css`, and `app.js` are the whole app.
 
