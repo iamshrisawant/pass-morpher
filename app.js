@@ -127,6 +127,7 @@ function init() {
   els.dataNote = document.getElementById("data-note");
   els.offlineHint = document.getElementById("offline-hint");
   els.install = document.getElementById("install");
+  els.installHelp = document.getElementById("install-help");
   els.removeHint = document.getElementById("remove-hint");
 
   bindEvents();
@@ -141,7 +142,16 @@ function setupInstall() {
   if (typeof window === "undefined") return;
   if (typeof navigator === "undefined") return;
   if (typeof location === "undefined") return;
-  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+
+  renderAppHelp();
+
+  if (location.protocol !== "http:" && location.protocol !== "https:") {
+    hintLocked = true;
+    els.offlineHint.textContent =
+      "This is the offline copy - keep the file and it works anywhere, no install needed.";
+    els.install.hidden = true;
+    return;
+  }
 
   const standalone =
     (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
@@ -151,7 +161,6 @@ function setupInstall() {
     hintLocked = true;
     els.offlineHint.textContent = "Available offline.";
     els.install.hidden = true;
-    renderRemoveHint();
     return;
   }
 
@@ -182,7 +191,6 @@ function setupInstall() {
     hintLocked = true;
     els.install.hidden = true;
     els.offlineHint.textContent = "Installed - it now works offline.";
-    renderRemoveHint();
   });
 }
 
@@ -192,21 +200,23 @@ function isIos() {
   return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 }
 
-function renderRemoveHint() {
+function renderAppHelp() {
   const ua = navigator.userAgent || "";
-  let steps;
+  let install;
+  let remove;
   if (/Android/.test(ua)) {
-    steps =
-      "To remove: long-press the pass-morpher icon, open App info, then Uninstall. You can also remove it from your home screen.";
+    install = "To install: open this page in Chrome, then use the menu -> Add to Home screen (or Install app).";
+    remove = "To remove: long-press the pass-morpher icon, open App info, then Uninstall.";
   } else if (isIos()) {
-    steps =
-      "To remove: long-press the pass-morpher icon on your home screen, then choose Remove App (or Remove Bookmark).";
+    install = "To install: open this page in Safari, tap Share, then Add to Home Screen.";
+    remove = "To remove: long-press the pass-morpher icon on your home screen, then Remove App (or Remove Bookmark).";
   } else {
-    steps =
+    install = "To install: use the install icon in the address bar, or your browser menu -> Install pass-morpher.";
+    remove =
       "To remove: open the app menu (the three-dot or window menu) and choose Uninstall pass-morpher. On desktop you can also uninstall it from your browser's apps page.";
   }
-  els.removeHint.textContent = steps;
-  els.removeHint.hidden = false;
+  els.installHelp.textContent = install;
+  els.removeHint.textContent = remove;
 }
 
 function registerServiceWorker() {

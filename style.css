@@ -31,6 +31,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -407,8 +411,17 @@ textarea {
   gap: 8px;
 }
 
-.remove-hint {
+.app-help {
   margin-top: 8px;
+}
+
+.app-help summary {
+  cursor: pointer;
+}
+
+.app-help .help-text {
+  margin: 6px 0 0;
+  text-align: left;
 }
 
 .app-footer .credit {
