@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Offline tool that morphs a memorable phrase into strong password candidates.">
+  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="pass-morpher">
+  <title>pass-morpher</title>
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>pass-morpher</h1>
+      <p>Turn a phrase you remember into passwords you can still read back.</p>
+    </header>
+
+    <section class="card">
+      <label class="field-label" for="base">Base phrase</label>
+      <textarea id="base" rows="3" placeholder="blue tiger coffee" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div class="controls">
+        <div class="control">
+          <label for="preset">Preset</label>
+          <select id="preset"></select>
+        </div>
+        <div class="control">
+          <label for="policy">Policy</label>
+          <select id="policy"></select>
+        </div>
+      </div>
+    </section>
+
+    <p id="warning" class="warning" role="status" hidden></p>
+
+    <section class="card results-card">
+      <div class="results-head">
+        <h2>Suggestions</h2>
+        <span id="results-count" class="muted"></span>
+      </div>
+      <ul id="results" class="results"></ul>
+      <p id="empty" class="muted empty">Type a phrase to see suggestions.</p>
+    </section>
+
+    <details class="card customize">
+      <summary>Customize</summary>
+      <div class="tabs" role="tablist" aria-label="Settings">
+        <button type="button" id="tab-presets" class="tab active" role="tab" aria-selected="true">Presets</button>
+        <button type="button" id="tab-policies" class="tab" role="tab" aria-selected="false">Policies</button>
+      </div>
+
+      <div id="pane-presets" class="pane" role="tabpanel">
+        <div class="pane-head">
+          <input id="preset-name" type="text" aria-label="Preset name" maxlength="60">
+          <div class="btn-row">
+            <button type="button" id="preset-new" class="btn small">New</button>
+            <button type="button" id="preset-dup" class="btn small">Duplicate</button>
+            <button type="button" id="preset-del" class="btn small danger">Delete</button>
+          </div>
+        </div>
+        <p class="pane-note">Each group lists characters that look alike, e.g. <code>s, S, 5, $</code>. The engine only swaps toward a stronger member (letter to uppercase, digit, or symbol), preferring the strongest the policy allows.</p>
+        <div id="preset-rules" class="rules"></div>
+        <button type="button" id="preset-add-rule" class="btn small">Add group</button>
+      </div>
+
+      <div id="pane-policies" class="pane" role="tabpanel" hidden>
+        <div class="pane-head">
+          <input id="policy-name" type="text" aria-label="Policy name" maxlength="60">
+          <div class="btn-row">
+            <button type="button" id="policy-new" class="btn small">New</button>
+            <button type="button" id="policy-dup" class="btn small">Duplicate</button>
+            <button type="button" id="policy-del" class="btn small danger">Delete</button>
+          </div>
+        </div>
+        <p class="pane-note">Rules are checked together. Length rules are optional; every character class rule listed is required.</p>
+        <div id="policy-rules" class="rules"></div>
+        <button type="button" id="policy-add-rule" class="btn small">Add rule</button>
+      </div>
+
+      <div class="data-row">
+        <button type="button" id="export" class="btn small">Export JSON</button>
+        <button type="button" id="import" class="btn small">Import JSON</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+        <span id="data-note" class="muted" role="status"></span>
+      </div>
+    </details>
+
+    <footer class="app-footer">
+      <p>Everything runs in this browser. Nothing is sent anywhere. Presets and policies are saved locally; phrases and passwords never are.</p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
